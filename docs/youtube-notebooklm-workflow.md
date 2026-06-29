@@ -1,6 +1,6 @@
 # YouTube → NotebookLM → Notion Workflow
 
-> **Status:** Design (2026-06-28) — รอ implement  
+> **Status:** Implemented (2026-06-29) — `scripts/youtube_nlm_pipeline.py`  
 > **Decision:** เลิก local transcribe (whisper.cpp + Ollama) ใช้ NotebookLM แทน
 
 ## ปัญหาของ pipeline เดิม
@@ -178,9 +178,9 @@ notebooklm ask "จาก source ล่าสุด สรุปเป็น JSO
 
 ## Implementation checklist
 
-- [ ] `scripts/youtube_nlm_pipeline.py` — detect + queue + NLM + Notion
-- [ ] `config.py` — `NOTEBOOK_IDS`, `NLM_EXTRACT_PROMPT`
-- [ ] Refactor `youtube_monitor.py` — deprecate whisper/ollama path
+- [x] `scripts/youtube_nlm_pipeline.py` — detect + queue + NLM + Notion
+- [x] `config.py` — `NLM_EXTRACT_PROMPT`, `notebooks.json`
+- [x] Refactor `youtube_monitor.py` — `write_oppday()` รองรับ NotebookLM
 - [ ] Update cron — semi-auto หรือ full auto
 - [ ] `notebooklm login` on Mac
 - [ ] สร้าง 5 notebooks + บันทึก IDs

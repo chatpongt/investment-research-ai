@@ -7,24 +7,34 @@ Automation สำหรับ Jon's RSI Cluster — ดึงข้อมูล�
 | Pipeline | Script | Schedule | Status |
 |----------|--------|----------|--------|
 | **OBSERVE** | `scripts/run_all.py --observe` | จ–ศ 08:30 | ✅ Production |
-| **YouTube** | `scripts/youtube_monitor.py` | จ–ศ 10:00, 15:00 | 🔄 Refactoring → NotebookLM |
+| **YouTube** | `scripts/youtube_nlm_pipeline.py` | จ–ศ 10:00 detect / manual process | ✅ NotebookLM (ใหม่) |
+| **YouTube (legacy)** | `scripts/youtube_monitor.py` | — | ⚠️ Deprecated whisper+Ollama |
 
 ## Quick Start
 
 ```bash
-cp .env.template .env   # ใส่ NOTION_TOKEN
-cd ~/RSI
-python3 scripts/run_all.py --observe
-python3 scripts/run_all.py --youtube   # legacy (whisper+ollama) — จะถูกแทนที่
+pip install -r requirements.txt
+cp .env.template .env                          # ใส่ NOTION_TOKEN
+cp docs/notebooks.json.example data/cache/notebooks.json  # ใส่ notebook IDs
+
+# OBSERVE (production)
+python scripts/run_all.py --observe
+
+# YouTube NotebookLM (แนะนำ)
+python scripts/youtube_nlm_pipeline.py --detect          # cron: สแกนคลิปใหม่
+python scripts/youtube_nlm_pipeline.py --process-queue   # manual: สรุป + เขียน Notion
+
+# Legacy (whisper + Ollama — deprecated)
+python scripts/run_all.py --youtube
 ```
 
-## Planned: YouTube → NotebookLM → Notion
+## YouTube → NotebookLM → Notion
 
 ดู workflow เต็มที่ [`docs/youtube-notebooklm-workflow.md`](docs/youtube-notebooklm-workflow.md)
 
-- Detect คลิปใหม่ (yt-dlp) — เก็บ
-- Transcribe/summarize — ย้ายไป **NotebookLM** (เลิก whisper + Ollama)
-- Export → Notion RSI_OppDay_Log — เก็บ
+1. `notebooklm login` + สร้าง 5 notebooks → บันทึก IDs ใน `data/cache/notebooks.json`
+2. Cron detect: `python scripts/run_all.py --youtube-nlm`
+3. Process queue: `python scripts/run_all.py --youtube-process`
 
 ## Requirements
 

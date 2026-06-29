@@ -4,6 +4,7 @@ RSI YouTube OppDay Monitor
 """
 import sys, json, subprocess, logging, hashlib
 from pathlib import Path
+from typing import Optional
 from datetime import date, datetime
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -139,7 +140,7 @@ def transcribe(audio_path: Path) -> str:
     raise RuntimeError(f'Transcript not found after whisper for {audio_path}')
 
 # ─── เขียน Notion RSI_OppDay_Log ──────────────────────────
-def write_oppday(video: dict, ticker: str, points: dict, transcript_path: Path):
+def write_oppday(video: dict, ticker: str, points: dict, transcript_path: Optional[Path] = None):
     upload_date = video.get('upload_date', '')
     event_date  = f'{upload_date[:4]}-{upload_date[4:6]}-{upload_date[6:8]}' if len(upload_date) == 8 else date.today().isoformat()
     duration_min = round(video.get('duration', 0) / 60, 1)
@@ -152,7 +153,7 @@ def write_oppday(video: dict, ticker: str, points: dict, transcript_path: Path):
             'Event_Type':       _select('OppDay'),
             'YouTube_URL':      _url(video['url']),
             'Duration_Min':     _number(duration_min),
-            'Transcript_Path':  _text(str(transcript_path)),
+            'Transcript_Path':  _text(str(transcript_path) if transcript_path else 'notebooklm'),
             'Key_Points':       _text(points.get('key_points', '')[:2000]),
             'Guidance':         _text(points.get('guidance', '')[:1000]),
             'Flags':            _text(points.get('flags', '')[:1000]),
